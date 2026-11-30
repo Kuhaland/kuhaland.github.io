@@ -80,7 +80,7 @@ const history = [
   },
 ]
 
-export const career = history.map((item) => ({
+export const career = [...history].reverse().map((item) => ({
   ...item,
   logo: logoFor(item.companyEn),
 }))

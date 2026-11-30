@@ -6,7 +6,7 @@
     <div class="career__head">
       <p class="career__eyebrow reveal">Career</p>
       <h1 class="career__title reveal">
-        화면을 만들어 온 <em class="career__accent">{{ careerTotal }}</em>
+        디자인과 개발을 <em class="career__accent">잇는</em> 경험
       </h1>
       <SentenceText class="career__summary reveal"
                     :text="summary"
@@ -89,7 +89,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import SentenceText from '../SentenceText.vue'
-import { career, careerTotal } from '../../data/career.js'
+import { career } from '../../data/career.js'
 import { useSectionReveal } from '../../composables/useSectionReveal.js'
 
 const props = defineProps({
@@ -99,7 +99,7 @@ const props = defineProps({
 
 const emit = defineEmits(['select-career'])
 
-const summary = '2008년, 디자이너로 첫 화면을 그리기 시작했습니다. 퍼블리싱을 거쳐 이제는 컴포넌트 구조를 설계합니다. 다섯 팀을 지나며 한 줄씩 쌓아 온 이야기입니다.'
+const summary = '디자이너로 시작해 퍼블리셔로 일하며, 양쪽의 언어를 모두 이해합니다. 디자인 의도는 정확히 구현하고, 개발에는 바로 쓸 수 있는 구조로 전달합니다. 팀 전체의 작업 흐름이 빨라지도록 돕습니다.'
 
 const GAP = 360
 const PAD = 240

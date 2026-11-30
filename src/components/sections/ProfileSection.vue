@@ -16,9 +16,19 @@
         <h2 class="pf__name">{{ item.name }}</h2>
         <p class="pf__role">{{ item.role }}</p>
         <div class="pf__avatar">
-          <HorseAvatar class="pf__avatar-img"
-                       :label="`${item.name} 프로필 이미지`"
-          />
+          <div class="pf__avatar-frame">
+            <HorseAvatar ref="avatar"
+                         class="pf__avatar-img"
+                         :label="`${item.name} 프로필 이미지`"
+            />
+            <SpeechBubble class="pf__bubble"
+                          align="end"
+                          :messages="item.greetings ?? []"
+                          :active="active"
+                          @show="avatar?.glance()"
+                          @stop="avatar?.rest()"
+            />
+          </div>
         </div>
       </article>
       <!-- Bio Card -->
@@ -80,6 +90,7 @@
 import { ref } from 'vue'
 import HorseAvatar from '../HorseAvatar.vue'
 import SentenceText from '../SentenceText.vue'
+import SpeechBubble from '../SpeechBubble.vue'
 import { useSectionReveal } from '../../composables/useSectionReveal.js'
 
 const props = defineProps({
@@ -88,6 +99,7 @@ const props = defineProps({
 })
 
 const root = ref(null)
+const avatar = ref(null)
 useSectionReveal(root, () => props.active, { stagger: 0.08 })
 </script>
 
@@ -162,10 +174,20 @@ useSectionReveal(root, () => props.active, { stagger: 0.08 })
 
   }
 
-  &__avatar-img {
+  &__avatar-frame {
+    position: relative;
     height: 100%; max-height: 17rem; width: auto; aspect-ratio: 1;
+  }
+
+  &__avatar-img {
+    width: 100%; height: 100%;
     border-radius: 50%; border: 0.75rem solid #3a3a40;
     clip-path: circle(50%);
+  }
+
+  &__bubble {
+    right: -0.75rem; bottom: 88%; z-index: 2;
+    width: 13rem;
   }
 
   &__avatar {
@@ -403,7 +425,7 @@ useSectionReveal(root, () => props.active, { stagger: 0.08 })
       grid-template-columns: 1fr; grid-template-rows: none;
     }
 
-    &__avatar-img {
+    &__avatar-frame {
       height: auto; width: 70%; max-width: 15rem;
     }
 

@@ -25,6 +25,15 @@
         <ul v-if="item.keywords?.length"
             class="section__keywords"
         >
+          <li v-if="item.badge"
+              class="section__keyword section__keyword--ai"
+          >
+            <AppIcon name="auto_awesome"
+                     :size="14"
+                     fill
+            />
+            {{ item.badge }}
+          </li>
           <li v-for="keyword in item.keywords"
               :key="keyword"
               class="section__keyword"
@@ -49,6 +58,7 @@
 <script setup>
 import { ref, computed, watch, nextTick } from 'vue'
 import { gsap } from '../../plugins/gsap.js'
+import AppIcon from '../AppIcon.vue'
 import CodeTyping from './CodeTyping.vue'
 import SentenceText from '../SentenceText.vue'
 import ProfileCard from '../ProfileCard.vue'
@@ -177,6 +187,13 @@ defineExpose({ leave })
     padding: 0.25rem 0.625rem;
     border: 1px solid rgba(28, 28, 30, 0.16); border-radius: 62.4375rem;
     font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: #48484d; white-space: nowrap;
+
+    &--ai {
+      @include flex(row, flex-start, center, 0.25rem);
+      border-color: transparent;
+      background: linear-gradient(135deg, #8b3fd1 0%, #c13584 100%);
+      font-weight: 700; color: #fff;
+    }
   }
 
   &__inner {

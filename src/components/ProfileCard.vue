@@ -26,15 +26,13 @@
                        :butterfly="false"
                        view-box="-140 -30 680 425"
           />
-          <Transition name="bubble">
-            <span v-if="bubbleVisible"
-                  :key="bubbleText"
-                  class="profile__bubble"
-                  aria-hidden="true"
-            >
-              {{ bubbleText }}
-            </span>
-          </Transition>
+          <SpeechBubble class="profile__bubble"
+                        :messages="profile.greetings ?? []"
+                        :active="active"
+                        random
+                        @show="avatar?.glance()"
+                        @stop="avatar?.rest()"
+          />
         </div>
         <div class="profile__body">
           <p v-if="profile.name"
@@ -56,10 +54,15 @@
                 class="profile__stat"
                 :title="s.label"
             >
-              <AppIcon :name="s.icon"
-                       :size="18"
-              />
-              <span class="profile__stat-value">{{ s.value }}</span>
+              <component :is="s.href ? 'a' : 'span'"
+                         class="profile__stat-link"
+                         :href="s.href"
+              >
+                <AppIcon :name="s.icon"
+                         :size="18"
+                />
+                <span class="profile__stat-value">{{ s.value }}</span>
+              </component>
             </li>
           </ul>
           <button type="button"
@@ -78,70 +81,20 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import HorseAvatar from './HorseAvatar.vue'
+import SpeechBubble from './SpeechBubble.vue'
 import logo from '@/assets/images/logo.png'
 
-const props = defineProps({
+defineProps({
   profile: { type: Object, required: true },
   active: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['contact'])
 
-const SHOW_MS = 3000
-const GAP_MS = 700
-const START_DELAY_MS = 1300
-
-const messages = computed(() => {
-  const list = props.profile.greetings?.length
-    ? props.profile.greetings
-    : ['안녕하세요.']
-  return props.profile.finalGreeting
-    ? [...list, props.profile.finalGreeting]
-    : list
-})
 const avatar = ref(null)
-const bubbleText = ref('')
-const bubbleVisible = ref(false)
-let timer = null
-
-function schedule(fn, ms) {
-  clearTimeout(timer)
-  timer = setTimeout(fn, ms)
-}
-
-function showAt(index) {
-  const list = messages.value
-  bubbleText.value = list[index % list.length]
-  bubbleVisible.value = true
-  avatar.value?.glance()
-  schedule(() => {
-    bubbleVisible.value = false
-    schedule(() => showAt((index + 1) % list.length), GAP_MS)
-  }, SHOW_MS)
-}
-
-function startGreeting() {
-  stopGreeting()
-  schedule(() => showAt(0), START_DELAY_MS)
-}
-
-function stopGreeting() {
-  clearTimeout(timer)
-  timer = null
-  bubbleVisible.value = false
-  avatar.value?.rest()
-}
-
-watch(
-  () => props.active,
-  (active) => (active ? startGreeting() : stopGreeting()),
-  { immediate: true }
-)
-
-onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <style scoped lang="scss">
@@ -235,20 +188,8 @@ $metal: linear-gradient(90deg, #8e9399 0%, #e9ecef 45%, #a4a9af 100%);
   }
 
   &__bubble {
-    position: absolute; top: 9%; left: 60%;
-    width: max-content; max-width: 36%;
-    padding: 0.5rem 0.875rem;
-    border-radius: 1rem 1rem 1rem 0;
-    background: #fff; box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.18);
-    font-size: 0.9375rem; font-weight: 700; color: $badge-ink; line-height: 1.4; word-break: keep-all;
-    pointer-events: none; transform-origin: 0 100%;
-
-    &::after {
-      content: '';
-      position: absolute; top: calc(100% - 1px); left: 0;
-      width: 0.75rem; height: 0.625rem;
-      background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%);
-    }
+    top: 9%; left: 60%;
+    max-width: 36%;
   }
 
   &__photo {
@@ -307,8 +248,23 @@ $metal: linear-gradient(90deg, #8e9399 0%, #e9ecef 45%, #a4a9af 100%);
     color: #8e8e93;
   }
 
+  &__stat-link {
+    @include flex(row, flex-start, center, 0.375rem);
+    min-width: 0;
+    color: inherit; text-decoration: none;
+
+    &[href]:hover .profile__stat-value {
+      color: #48484d;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 0.25rem;
+    }
+  }
+
   &__stat-value {
-    font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.02em; color: $badge-ink;
+    font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; color: #8e8e93;
+    transition: color $transition-base;
   }
 
   &__action {
@@ -318,14 +274,14 @@ $metal: linear-gradient(90deg, #8e9399 0%, #e9ecef 45%, #a4a9af 100%);
     padding: 0.5rem 0.875rem;
     white-space: nowrap;
     border: none; border-radius: 62.4375rem;
-    background: linear-gradient(135deg, #8b3fd1 0%, #c13584 100%);
-    box-shadow: 0 0.375rem 1rem rgba(193, 53, 132, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    background: $badge-ink;
+    box-shadow: 0 0.375rem 0.875rem rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
     font: inherit; font-size: 0.875rem; font-weight: 600; color: #fff;
-    cursor: pointer; transition: filter $transition-base, transform $transition-base;
+    cursor: pointer; transition: background $transition-base, transform $transition-base;
 
     &:hover {
-      filter: brightness(1.1);
+      background: #3a3a3e;
       transform: translateY(-0.0625rem);
     }
 
@@ -354,33 +310,9 @@ $metal: linear-gradient(90deg, #8e9399 0%, #e9ecef 45%, #a4a9af 100%);
   50% { transform: rotate(1deg); }
 }
 
-.bubble-enter-active {
-  transition: opacity 0.4s ease,
-    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.bubble-leave-active {
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.bubble-enter-from,
-.bubble-leave-to {
-  opacity: 0; transform: translateY(0.5rem) scale(0.6);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .profile__swing {
     animation: none;
-  }
-
-  .bubble-enter-active,
-  .bubble-leave-active {
-    transition: opacity 0.2s ease;
-  }
-
-  .bubble-enter-from,
-  .bubble-leave-to {
-    transform: none;
   }
 }
 </style>

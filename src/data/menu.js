@@ -4,18 +4,10 @@ const profile = {
   name: '이형화',
   role: 'WEB PUBLISHER · UX/UI DEVELOPER',
   stats: [
-    { icon: 'work_history', label: '총 경력', value: 'Since 2008' },
+    { icon: 'mail', label: '이메일', value: 'leehx78@gmail.com', href: 'mailto:leehx78@gmail.com' },
   ],
   action: 'Contact',
-  greetings: [
-    '안녕하세요!',
-    '디자인을 아는 웹퍼블리셔 이형화입니다.',
-    '디자인을 읽고 구조를 짓습니다.',
-    '웹표준과 접근성을 챙깁니다.',
-    '오래 관리할 수 있는 코드를 만들어요.',
-    '편하게 연락 주세요!',
-  ],
-  finalGreeting: '스크롤을 이용해 저의 이야기를 들어주세요.',
+  greetings: ['안녕하세요!'],
 }
 
 const contacts = [
@@ -66,6 +58,7 @@ export const menu = [
     headline: '디자인을 읽는 퍼블리셔, 구조를 짓는 UX·UI 개발자',
     summary:
       '보기 좋은 화면을 넘어, 오래 관리할 수 있는 화면을 만드는 웹퍼블리셔 이형화입니다.',
+    badge: 'AI 활용 가능',
     keywords: ['웹표준·접근성', '반응형 웹', '컴포넌트 설계', '멀티 프레임워크 대응'],
     profile,
   },
@@ -78,6 +71,14 @@ export const menu = [
       '디자인과 퍼블리싱을 모두 해 본 덕분에, 디자이너가 그린 화면의 의도를 빠르게 알아챕니다. 화면을 만들 때는 누구나 불편 없이 쓸 수 있는지, 나중에 고치기 쉬운지를 먼저 생각합니다. 디자이너와 개발자 사이에서 서로의 이야기를 이어 주는 일을 좋아합니다.',
     name: '이형화',
     role: 'Web Publisher · UX/UI Developer',
+    greetings: [
+      '반가워요, 이형화예요!',
+      '디자인도 해 보고, 지금은 퍼블리싱을 하고 있어요.',
+      '디자이너가 그린 화면, 의도까지 살려서 옮겨 볼게요.',
+      '누구나 편하게 쓰는 화면이 제 목표예요.',
+      '요즘은 AI랑 같이 일하는 재미에 빠져 있어요.',
+      '궁금한 게 있으면 편하게 말 걸어 주세요!',
+    ],
     availability: ['협업 가능', '원격·하이브리드 근무', '사이드 프로젝트 환영'],
     detail:
       '디자인에서 출발해 퍼블리싱까지, 화면이 만들어지는 전 과정을 직접 경험해 온 웹퍼블리셔 이형화입니다. 디자인에 대한 이해를 갖춘 퍼블리셔로서, 눈에 보이는 완성도와 눈에 보이지 않는 코드 품질을 함께 책임집니다.',
@@ -92,7 +93,7 @@ export const menu = [
       },
       {
         label: '핵심 강점',
-        value: '재사용 가능한 공통 컴포넌트 설계, 코드 표준화, 장기 유지보수 관점의 구조 설계',
+        value: '재사용 가능한 공통 컴포넌트 설계, 코드 표준화, AI 도구를 활용한 작업 효율화',
       },
       {
         label: '협업 역량',
@@ -107,13 +108,15 @@ export const menu = [
       '웹표준/웹접근성',
       '컴포넌트 기반 퍼블리싱',
       'UI/UX 기획 이해',
+      'AI 활용 퍼블리싱',
     ],
     skills: [
       { group: 'Markup & Style', items: ['HTML', 'HTML5', 'CSS', 'CSS3', 'SCSS', 'SASS', 'Bootstrap', 'Material', 'Tailwind CSS'] },
       { group: 'Frontend', items: ['JavaScript', 'jQuery', 'Vue.js', 'JSP', 'PHP'] },
       { group: 'Collaboration', items: ['Git', 'GitLab', 'GitHub', 'Jira'] },
-      { group: 'Tools', items: ['VSCode', 'IntelliJ'] },
+      { group: 'Tools', items: ['VSCode', 'IntelliJ', 'MySQL Workbench'] },
       { group: 'Cloud', items: ['AWS', 'OCI'] },
+      { group: 'AI', items: ['Claude Code', 'Figma MCP', 'Context Engineering'] },
     ],
   },
   {
