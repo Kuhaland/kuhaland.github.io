@@ -91,18 +91,26 @@ function enter() {
   gsap.killTweensOf(el)
   gsap.set(el, { clearProps: 'transform,opacity' })
   if (reducedMotion()) return
-  gsap.fromTo(
-    el,
-    { y: () => -window.innerHeight * 0.7, opacity: 0 },
-    {
-      y: 0,
-      opacity: 1,
-      duration: 0.75,
-      delay: 0.5,
-      ease: 'back.out(1.8)',
-      immediateRender: true,
-    }
-  )
+  gsap.set(el, {
+    y: -window.innerHeight * 0.7,
+    opacity: 0,
+    rotation: 0,
+    transformOrigin: '50% 0%',
+  })
+  gsap
+    .timeline({ delay: 0.5 })
+    .to(el, { opacity: 1, duration: 0.15, ease: 'none' }, 0)
+    .to(el, { y: 18, duration: 0.42, ease: 'power3.in' }, 0)
+    .addLabel('snap')
+    .to(el, { scaleY: 0.97, scaleX: 1.015, duration: 0.07, ease: 'power2.out' }, 'snap')
+    .to(el, { scaleY: 1, scaleX: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' }, 'snap+=0.07')
+    .to(el, { y: 0, duration: 1.1, ease: 'elastic.out(1, 0.32)' }, 'snap')
+    .fromTo(
+      el,
+      { rotation: 4 },
+      { rotation: 0, duration: 1.6, ease: 'elastic.out(1, 0.28)', immediateRender: false },
+      'snap'
+    )
 }
 
 watch(
@@ -121,6 +129,7 @@ function leave() {
     return Promise.resolve()
   }
   gsap.killTweensOf(el)
+  gsap.set(el, { rotation: 0, scaleX: 1, scaleY: 1 })
   return new Promise((resolve) => {
     gsap
       .timeline()

@@ -21,7 +21,8 @@
                          class="pf__avatar-img"
                          :label="`${item.name} 프로필 이미지`"
             />
-            <SpeechBubble class="pf__bubble"
+            <SpeechBubble v-if="item.showBubble"
+                          class="pf__bubble"
                           align="end"
                           :messages="item.greetings ?? []"
                           :active="active"
