@@ -321,6 +321,10 @@ const EYES = [
   { x: 228, y: 158 },
 ]
 const PUPIL_RANGE = 5
+const GLANCE_TARGET = { x: -PUPIL_RANGE, y: 1.5 }
+const GLANCE_MOVE_MS = 180
+const GLANCE_HOLD_MS = [450, 750]
+const GLANCE_BACK_MS = [300, 500]
 
 const uid = `horse-${useId()}`
 const flying = ref(false)
@@ -331,6 +335,8 @@ const pupil = reactive({ x: 0, y: 0 })
 let timer = null
 let frame = null
 let eyeFrame = null
+let pupilFrame = null
+let glanceTimers = []
 
 function rand(min, max) {
   return min + Math.random() * (max - min)
@@ -351,6 +357,55 @@ function animateEyes(target, duration) {
   }
   eyeFrame = requestAnimationFrame(step)
 }
+
+function movePupil(target, duration) {
+  cancelAnimationFrame(pupilFrame)
+  const from = { x: pupil.x, y: pupil.y }
+  const start = performance.now()
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration)
+    const e = easeInOut(t)
+    pupil.x = from.x + (target.x - from.x) * e
+    pupil.y = from.y + (target.y - from.y) * e
+    if (t < 1) pupilFrame = requestAnimationFrame(step)
+  }
+  pupilFrame = requestAnimationFrame(step)
+}
+
+function clearGlance() {
+  glanceTimers.forEach(clearTimeout)
+  glanceTimers = []
+  cancelAnimationFrame(pupilFrame)
+}
+
+function later(fn, ms) {
+  glanceTimers.push(setTimeout(fn, ms))
+}
+
+function glance() {
+  if (flying.value) return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  clearGlance()
+  animateEyes(1, OPEN_MS)
+  const count = Math.random() < 0.5 ? 1 : 2
+  let at = OPEN_MS
+  for (let i = 0; i < count; i++) {
+    later(() => movePupil(GLANCE_TARGET, GLANCE_MOVE_MS), at)
+    at += GLANCE_MOVE_MS + rand(...GLANCE_HOLD_MS)
+    later(() => movePupil({ x: 0, y: 0 }, GLANCE_MOVE_MS), at)
+    at += GLANCE_MOVE_MS + rand(...GLANCE_BACK_MS)
+  }
+  later(() => animateEyes(0, CLOSE_MS), at)
+}
+
+function rest() {
+  clearGlance()
+  pupil.x = 0
+  pupil.y = 0
+  if (!flying.value) animateEyes(0, CLOSE_MS)
+}
+
+defineExpose({ glance, rest })
 
 function scheduleFlight([min, max]) {
   timer = setTimeout(startFlight, rand(min, max))
@@ -425,6 +480,7 @@ onBeforeUnmount(() => {
   clearTimeout(timer)
   cancelAnimationFrame(frame)
   cancelAnimationFrame(eyeFrame)
+  clearGlance()
 })
 </script>
 

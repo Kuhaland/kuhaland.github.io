@@ -11,24 +11,44 @@
                    :active="active"
                    @contact="emit('contact')"
       >
-        <img class="section__image"
-             :src="aboutImage"
-             alt="웹퍼블리셔 이형화를 소개하는 대표 이미지"
-        />
-        <p class="section__eyebrow">{{ item.headlineEn }}</p>
-        <h1 class="section__title">{{ item.headline }}</h1>
+        <h1 class="section__title">
+          <span v-for="line in titleLines"
+                :key="line"
+                class="section__title-line"
+          >
+            {{ line }}
+          </span>
+        </h1>
         <SentenceText class="section__summary"
                       :text="item.summary"
         />
+        <ul v-if="item.keywords?.length"
+            class="section__keywords"
+        >
+          <li v-for="keyword in item.keywords"
+              :key="keyword"
+              class="section__keyword"
+          >
+            {{ keyword }}
+          </li>
+        </ul>
       </ProfileCard>
+    </div>
+    <!-- Scroll Indicator -->
+    <div class="section__scroll"
+         aria-hidden="true"
+    >
+      <span class="section__mouse">
+        <span class="section__wheel" />
+      </span>
+      <span class="section__scroll-text">Scroll</span>
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { gsap } from '../../plugins/gsap.js'
-import aboutImage from '@/assets/images/logo.png'
 import CodeTyping from './CodeTyping.vue'
 import SentenceText from '../SentenceText.vue'
 import ProfileCard from '../ProfileCard.vue'
@@ -42,6 +62,10 @@ const props = defineProps({
 const emit = defineEmits(['contact'])
 
 const root = ref(null)
+
+const titleLines = computed(() =>
+  String(props.item.headline ?? '').split(/(?<=,)\s*/)
+)
 
 function cardEl() {
   return root.value?.querySelector('.section__card')
@@ -129,25 +153,30 @@ defineExpose({ leave })
     z-index: 2;
   }
 
-  &__image {
-    display: block;
-    height: 2.5rem; width: auto; max-width: 10rem;
-    margin-bottom: 1rem;
-    object-fit: contain;
-  }
-
-  &__eyebrow {
-    font-size: 0.9375rem; font-weight: 500; line-height: 1.5; color: rgba(255, 255, 255, 0.6);
-  }
-
   &__title {
-    margin-top: 0.5rem;
-    font-size: 1.625rem; line-height: 1.35;
+    font-size: 1.375rem; line-height: 1.4;
+  }
+
+  &__title-line {
+    display: block;
   }
 
   &__summary {
-    margin-top: 0.75rem;
-    font-size: 1rem; line-height: 1.7; color: rgba(255, 255, 255, 0.72);
+    margin-top: 0.625rem;
+    font-size: 0.9375rem; line-height: 1.7; color: #5a5a60;
+  }
+
+  &__keywords {
+    margin: 1rem 0 0; padding: 0;
+    list-style: none;
+    @include flex(row, flex-start, center, 0.375rem);
+    flex-wrap: wrap;
+  }
+
+  &__keyword {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid rgba(28, 28, 30, 0.16); border-radius: 62.4375rem;
+    font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: #48484d; white-space: nowrap;
   }
 
   &__inner {
@@ -161,6 +190,35 @@ defineExpose({ leave })
     width: 100%; min-width: 18rem; max-width: 30rem;
   }
 
+  &__scroll {
+    position: absolute; bottom: 2rem; left: calc((100% + var(--nav-space, 0px)) / 2); z-index: 2;
+    @include flex(column, center, center, 0.5rem);
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.7); text-shadow: none;
+    pointer-events: none;
+    animation: scroll-appear 0.6s ease 1.4s both;
+  }
+
+  &__mouse {
+    position: relative;
+    display: block;
+    width: 1.5rem; height: 2.375rem;
+    border: 2px solid currentColor; border-radius: 0.875rem;
+  }
+
+  &__wheel {
+    position: absolute; top: 0.4375rem; left: 50%;
+    width: 0.25rem; height: 0.5rem;
+    margin-left: -0.125rem;
+    border-radius: 0.125rem;
+    background: currentColor;
+    animation: scroll-wheel 1.6s ease-in-out infinite;
+  }
+
+  &__scroll-text {
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
   @media (max-width: 1180px) {
     &__bg :deep(.code-typing__list) {
       font-size: 0.8125rem;
@@ -172,19 +230,17 @@ defineExpose({ leave })
   }
 
   @media (max-height: 820px) {
-    &__image {
-      height: 2rem;
-      margin-bottom: 0.75rem;
-    }
-
     &__title {
-      margin-top: 0.375rem;
-      font-size: 1.375rem;
+      font-size: 1.25rem;
     }
 
     &__summary {
       margin-top: 0.5rem;
-      font-size: 0.9375rem;
+      font-size: 0.875rem;
+    }
+
+    &__keywords {
+      margin-top: 0.75rem;
     }
   }
 }
@@ -197,6 +253,40 @@ defineExpose({ leave })
 
   .section__card {
     width: 100%; max-width: 30rem;
+  }
+}
+
+@keyframes scroll-wheel {
+  0% {
+    opacity: 0; transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0; transform: translateY(0.75rem);
+  }
+}
+
+@keyframes scroll-appear {
+  from {
+    opacity: 0; transform: translate(-50%, 0.5rem);
+  }
+
+  to {
+    opacity: 1; transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section__scroll {
+    animation: none;
+  }
+
+  .section__wheel {
+    animation: none;
   }
 }
 </style>

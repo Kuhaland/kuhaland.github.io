@@ -1,15 +1,15 @@
 import { careerTotal } from './career.js'
-import { projects } from './projects.js'
 
 const profile = {
+  name: '이형화',
+  role: 'WEB PUBLISHER · UX/UI DEVELOPER',
   stats: [
-    { icon: 'work_history', label: '총 경력', value: '17y' },
-    { icon: 'task_alt', label: '프로젝트', value: projects.length },
+    { icon: 'work_history', label: '총 경력', value: 'Since 2008' },
   ],
   action: 'Contact',
   greetings: [
     '안녕하세요!',
-    '17년차 웹퍼블리셔 이형화입니다.',
+    '디자인을 아는 웹퍼블리셔 이형화입니다.',
     '디자인을 읽고 구조를 짓습니다.',
     '웹표준과 접근성을 챙깁니다.',
     '오래 관리할 수 있는 코드를 만들어요.',
@@ -63,11 +63,10 @@ export const menu = [
     label: '소개',
     labelEn: 'About',
     icon: 'person',
-    headlineEn:
-      'A publisher who understands design, a developer who architects structure',
     headline: '디자인을 읽는 퍼블리셔, 구조를 짓는 UX·UI 개발자',
     summary:
-      '디자인과 퍼블리싱을 아우르는 17년차 웹퍼블리셔 이형화입니다.어떤 환경에서도 일관된 화면을 만듭니다.',
+      '보기 좋은 화면을 넘어, 오래 관리할 수 있는 화면을 만드는 웹퍼블리셔 이형화입니다.',
+    keywords: ['웹표준·접근성', '반응형 웹', '컴포넌트 설계', '멀티 프레임워크 대응'],
     profile,
   },
   {
@@ -76,12 +75,12 @@ export const menu = [
     labelEn: 'Profile',
     icon: 'badge',
     headline:
-      '디자인 의도를 픽셀 단위까지 정확한 코드로 옮깁니다. 웹 표준과 접근성을 지킨 마크업 위에 재사용 가능한 컴포넌트 구조를 설계합니다. 보기 좋은 화면을 넘어 오래 유지되는 화면을 만듭니다.',
+      '디자인과 퍼블리싱을 모두 해 본 덕분에, 디자이너가 그린 화면의 의도를 빠르게 알아챕니다. 화면을 만들 때는 누구나 불편 없이 쓸 수 있는지, 나중에 고치기 쉬운지를 먼저 생각합니다. 디자이너와 개발자 사이에서 서로의 이야기를 이어 주는 일을 좋아합니다.',
     name: '이형화',
     role: 'Web Publisher · UX/UI Developer',
     availability: ['협업 가능', '원격·하이브리드 근무', '사이드 프로젝트 환영'],
     detail:
-      '디자인과 퍼블리싱을 모두 경험한 17년차 웹퍼블리셔 이형화입니다. 디자인에 대한 이해를 갖춘 퍼블리셔로서, 눈에 보이는 완성도와 눈에 보이지 않는 코드 품질을 함께 책임집니다.',
+      '디자인에서 출발해 퍼블리싱까지, 화면이 만들어지는 전 과정을 직접 경험해 온 웹퍼블리셔 이형화입니다. 디자인에 대한 이해를 갖춘 퍼블리셔로서, 눈에 보이는 완성도와 눈에 보이지 않는 코드 품질을 함께 책임집니다.',
     highlights: [
       {
         label: '총 경력',
