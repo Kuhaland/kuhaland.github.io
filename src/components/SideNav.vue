@@ -5,12 +5,16 @@
   >
     <!-- Logo -->
     <div class="sidenav__top">
-      <div class="sidenav__logo">
+      <button type="button"
+              class="sidenav__logo"
+              aria-label="메인으로 이동"
+              @click="emit('select', homeIndex)"
+      >
         <img class="sidenav__logo-img"
              src="@/assets/images/logo.png"
              alt="kuhaland"
         />
-      </div>
+      </button>
     </div>
     <!-- Menu -->
     <nav class="sidenav__nav">
@@ -18,7 +22,7 @@
         <span class="sidenav__indicator"
               :style="indicatorStyle"
         />
-        <button v-for="(item, i) in items"
+        <button v-for="{ item, i } in navItems"
                 :key="item.id"
                 :ref="(el) => setItem(el, i)"
                 class="sidenav__item"
@@ -68,7 +72,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
@@ -80,8 +84,18 @@ const props = defineProps({
 
 const emit = defineEmits(['select', 'toggle'])
 
+const HOME_ID = 'about'
+
 const root = ref(null)
 const itemEls = ref([])
+const homeIndex = computed(() =>
+  Math.max(0, props.items.findIndex((item) => item.id === HOME_ID))
+)
+const navItems = computed(() =>
+  props.items
+    .map((item, i) => ({ item, i }))
+    .filter(({ item }) => item.id !== HOME_ID)
+)
 const tip = reactive({ text: '', top: 0, left: 0, visible: false, moving: false })
 let hideTimer = null
 
@@ -179,6 +193,18 @@ onBeforeUnmount(() => {
   &__logo {
     @include flex(row, center, center);
     min-width: 0;
+    padding: 0.25rem;
+    border: none; border-radius: var(--radius-md);
+    background: none;
+    cursor: pointer; transition: opacity $transition-base;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent); outline-offset: 2px;
+    }
 
     .sidenav--collapsed & {
       justify-content: center;

@@ -44,7 +44,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import AboutSection from './sections/AboutSection.vue'
 import ProfileSection from './sections/ProfileSection.vue'
 import CareerSection from './sections/CareerSection.vue'
@@ -85,6 +85,9 @@ const stage = ref(null)
 const aboutRef = ref(null)
 const isAnimating = ref(false)
 let touchStartY = 0
+let touchEdge = { top: true, bottom: true }
+let lastInnerScroll = 0
+const EDGE_HOLD_MS = 200
 
 const vStyle = computed(() => ({
   transform: `translateY(-${props.sectionIndex * 100}vh)`,
@@ -92,6 +95,18 @@ const vStyle = computed(() => ({
 
 const lastSection = computed(() => props.items.length - 1)
 const activeId = computed(() => props.items[props.sectionIndex]?.id)
+
+function scrollerAt(index) {
+  const section = stage.value?.querySelectorAll('.stage__section')[index]
+  return section?.querySelector('[data-scroll]') ?? null
+}
+
+function canScroll(direction) {
+  const el = scrollerAt(props.sectionIndex)
+  if (!el) return false
+  if (direction > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 1
+  return el.scrollTop > 0
+}
 
 function isNarrow() {
   return window.matchMedia('(max-width: 860px)').matches
@@ -139,31 +154,46 @@ function step(direction) {
 
 function onWheel(e) {
   if (isNarrow()) return
+  const direction = e.deltaY > 0 ? 1 : -1
+  if (canScroll(direction)) {
+    lastInnerScroll = performance.now()
+    return
+  }
   e.preventDefault()
+  if (performance.now() - lastInnerScroll < EDGE_HOLD_MS) return
   if (Math.abs(e.deltaY) < 8) return
-  step(e.deltaY > 0 ? 1 : -1)
+  step(direction)
 }
 
 function onTouchStart(e) {
   touchStartY = e.touches[0].clientY
+  touchEdge = { top: !canScroll(-1), bottom: !canScroll(1) }
 }
 
 function onTouchEnd(e) {
   if (isNarrow()) return
   const delta = touchStartY - e.changedTouches[0].clientY
   if (Math.abs(delta) < 40) return
-  step(delta > 0 ? 1 : -1)
+  const direction = delta > 0 ? 1 : -1
+  if (direction > 0 ? !touchEdge.bottom : !touchEdge.top) return
+  step(direction)
 }
 
 function onKeydown(e) {
   if (isNarrow()) return
-  if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) {
-    e.preventDefault()
-    step(1)
-  } else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) {
-    e.preventDefault()
-    step(-1)
+  const direction = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)
+    ? 1
+    : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)
+      ? -1
+      : 0
+  if (!direction) return
+  e.preventDefault()
+  if (canScroll(direction)) {
+    const el = scrollerAt(props.sectionIndex)
+    el.scrollBy({ top: direction * el.clientHeight * 0.8, behavior: 'smooth' })
+    return
   }
+  step(direction)
 }
 
 function onTransitionEnd(e) {
@@ -177,6 +207,16 @@ function onTransitionEnd(e) {
     isAnimating.value = false
   }
 }
+
+watch(
+  () => props.sectionIndex,
+  (next, prev) => {
+    nextTick(() => {
+      const el = scrollerAt(next)
+      if (el) el.scrollTop = next > prev ? 0 : el.scrollHeight
+    })
+  }
+)
 
 onMounted(() => {
   const el = stage.value
